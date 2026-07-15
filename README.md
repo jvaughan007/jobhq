@@ -97,8 +97,13 @@ anywhere, and there is no account to create.
 2. Click it, then click **Download ZIP**.
 3. Find the downloaded file (usually in your **Downloads** folder) and
    double-click it to unzip. You'll get a folder named **`jobhq-main`**.
-4. Move that folder somewhere you'll remember — your **Documents** folder is
-   perfect. You can rename it to just **`jobhq`** if you like.
+4. Move that folder somewhere you'll remember. You can rename it to just
+   **`jobhq`** if you like.
+   - **Mac:** your **Documents** folder is perfect.
+   - **Windows:** pick a spot that **isn't synced by OneDrive** — on many PCs
+     "Documents" secretly lives inside OneDrive. Your user folder itself
+     (e.g. `C:\Users\<you>\jobhq`) is ideal. This keeps your private
+     job-search data (and thousands of app files) out of cloud sync.
 
 That's the whole "GitHub part." (If you ever want to update to a newer
 version later, you download the ZIP again the same way — your data is kept in
@@ -143,6 +148,20 @@ only, takes a minute or two):
 ```
 npm install
 ```
+
+> **Windows: seeing `npm.ps1 cannot be loaded because running scripts is
+> disabled on this system`?** That's PowerShell's out-of-the-box security
+> default, not something you broke. One-time fix — paste this, press Enter,
+> then answer `Y`:
+>
+> ```
+> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+> ```
+>
+> It allows locally-installed programs like npm to run, applies only to your
+> user account, and needs no administrator rights. Then run `npm install`
+> again. (Alternative: use **Command Prompt** instead of PowerShell — it
+> isn't affected.)
 
 When it finishes, type this and press Enter:
 
@@ -377,6 +396,7 @@ are in `docs/superpowers/specs/2026-06-20-jobhq-design.md` §13.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Windows: `npm.ps1 cannot be loaded because running scripts is disabled` | PowerShell's default execution policy | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`, answer `Y`, retry — or use Command Prompt instead (details in [Step 4](#step-4--install-and-start-jobhq-the-only-two-commands)) |
 | Scout finds 0 roles | Keywords too narrow, or all already in the DB | Run `node scout/fetch-jobs.mjs --days 7` to see raw counts; broaden `queries`/`roleIncludes` in `scout/searches.json`; add Adzuna/JSearch keys for breadth |
 | A source says "SKIPPED" | Missing API key (Adzuna/JSearch) or a source outage | Expected without keys — others still run. Add keys in `.env` to enable |
 | Too many off-target roles | Filters too broad | The Scout still scores them low (→ skip); tighten `roleIncludes`/`excludeTitles` |

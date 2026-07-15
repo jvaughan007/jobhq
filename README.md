@@ -334,13 +334,16 @@ arrives, the job surfaces in **"Follow-ups due"** on Today.
 - **`profile/career-profile.md`** — your honest career record (built by
   onboarding from your résumé text + the LinkedIn import; untracked). The
   Scout scores against it and the Worker writes documents from it.
-- **LinkedIn import** — enter your profile URL and JobHQ opens *your own
-  browser* (your own login, a visible window, persistent local profile) to
-  capture a snapshot of your own profile: screenshot + text, saved locally to
-  `profile/linkedin/`. One capture by default; the refresh trigger in Settings
-  is hard-capped at once a month, server-side. A one-time Claude command
-  (`scripts/validate-profile.md`) reconciles the snapshot against your résumé
-  so the career profile stays accurate.
+- **LinkedIn import** — two ways, both keep your data local:
+  1. **Browser capture** — enter your profile URL and JobHQ opens *your own
+     browser* to snapshot your profile (sign in with your LinkedIn **email +
+     password**, not "Continue with Google" — Google blocks sign-in in
+     automated windows). Refreshes are hard-capped at once a month.
+  2. **PDF upload (always works)** — on LinkedIn, open your profile → **More**
+     → **Save to PDF**, then upload that file. No login, no browser needed —
+     use this if the browser capture hits a security warning.
+  Either way it's saved to `profile/linkedin/`, and a one-time Claude command
+  (`scripts/validate-profile.md`) reconciles it against your résumé.
 - **Profiles (in the app)** — each profile is a targeted search: target titles,
   keywords, comp floor, remote rules, and its own pipeline. The active profile
   drives the Scout's scoring and the default views.

@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { readJson, badRequest } from "@/lib/api";
+import { MAX_RESUME_BYTES, resumeExtension } from "@/lib/resume-upload";
 import {
   LINKEDIN_URL_RE,
   linkedinRefreshAllowed,
   readLinkedinMeta,
   readLinkedinStatus,
+  saveLinkedinPdf,
 } from "@/lib/setup";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,20 @@ export function GET() {
 // Deterministic (browser automation, no AI). The 30-day throttle is enforced
 // HERE, server-side — the UI disabling is just a courtesy.
 export async function POST(req: NextRequest) {
+  // Fallback path (no automation, no Google login gate): upload LinkedIn's own
+  // "Save to PDF" export. Reliable regardless of how the account signs in.
+  const contentType = req.headers.get("content-type") ?? "";
+  if (contentType.includes("multipart/form-data")) {
+    const form = await req.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File)) return badRequest("attach a PDF file field");
+    if (resumeExtension(file.name) !== ".pdf") return badRequest("upload the LinkedIn PDF export (.pdf)");
+    if (file.size > MAX_RESUME_BYTES) return badRequest("file too large (10 MB max)");
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const snap = await saveLinkedinPdf(buffer);
+    return NextResponse.json({ ok: true, source: "pdf", capturedAt: snap.capturedAt, chars: snap.text.length });
+  }
+
   const body = await readJson(req);
   if (typeof body.url !== "string" || !LINKEDIN_URL_RE.test(body.url.trim())) {
     return badRequest("url must look like https://www.linkedin.com/in/your-handle");

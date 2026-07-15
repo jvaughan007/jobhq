@@ -151,8 +151,26 @@ function LinkedinSection() {
         toast({ tone: "warning", title: "Can't refresh yet", description: data.error ?? "Please try again." });
         return;
       }
-      toast({ tone: "info", title: "Opening your browser", description: "Log in to LinkedIn in the window if it asks." });
+      toast({ tone: "info", title: "Opening your browser", description: "Sign in with your LinkedIn email + password (not Google)." });
       setTimeout(poll, 1500);
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  async function uploadPdf(file: File) {
+    setStarting(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/setup/linkedin-import", { method: "POST", body: form });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; chars?: number };
+      if (!res.ok) {
+        toast({ tone: "danger", title: "Couldn't import that PDF", description: data.error ?? "Please try again." });
+        return;
+      }
+      toast({ tone: "success", title: "LinkedIn PDF imported", description: "No login needed." });
+      poll();
     } finally {
       setStarting(false);
     }
@@ -161,7 +179,7 @@ function LinkedinSection() {
   return (
     <Section
       title="LinkedIn snapshot"
-      desc="A local capture of your own profile, taken with your own browser. Refreshes are capped at once a month."
+      desc="A local capture of your own profile. Use the browser import, or upload LinkedIn's PDF export — whichever works for you."
     >
       <div className="flex items-stretch gap-2">
         <Input
@@ -188,6 +206,24 @@ function LinkedinSection() {
         {!li?.running && li?.lastState === "error" && <span className="text-danger font-medium">Last import failed: {li.lastMessage}. </span>}
         {!li?.running && li && !li.refreshAllowed && <span>Next refresh available {li.nextAllowedAt?.slice(0, 10)} (monthly cap, enforced).</span>}
         {!li?.running && li?.refreshAllowed && li?.capturedAt && <span>Edited your LinkedIn? You can refresh now.</span>}
+      </div>
+      <div className="border-t border-border pt-3 flex flex-col gap-2">
+        <span className="text-[13px] font-semibold text-text">Can&apos;t log in? Upload LinkedIn&apos;s PDF export instead</span>
+        <p className="text-xs leading-[18px] text-text2">
+          On LinkedIn: open your profile → <b className="font-semibold text-text">More</b> →{" "}
+          <b className="font-semibold text-text">Save to PDF</b>, then upload it here. No login, no browser needed.
+        </p>
+        <input
+          type="file"
+          accept=".pdf"
+          disabled={starting}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) uploadPdf(f);
+            e.target.value = "";
+          }}
+          className="text-sm text-text2 file:mr-3 file:cursor-pointer file:rounded-[7px] file:border file:border-border file:bg-card file:px-3 file:py-2 file:text-xs file:font-semibold file:text-text hover:file:bg-card2"
+        />
       </div>
       {li?.capturedAt && (
         <div className="text-xs leading-[18px] text-text2">

@@ -49,20 +49,28 @@ const { chromium } = await import("playwright-core");
 
 async function launch() {
   // Use the browser already on the machine — no downloads required.
+  // Make the window look like ordinary Chrome, not an automated one: drop the
+  // "enable-automation" switch (which sets navigator.webdriver and shows the
+  // "controlled by automated software" infobar) and turn off the
+  // AutomationControlled blink feature. This lets normal LinkedIn login work.
+  // (Google's own SSO screen may still refuse automation — the app tells users
+  // to sign in with their LinkedIn email + password, which has no such gate.)
+  const opts = {
+    headless: false,
+    viewport: { width: 1280, height: 900 },
+    ignoreDefaultArgs: ["--enable-automation"],
+    args: ["--disable-blink-features=AutomationControlled", "--no-default-browser-check"],
+  };
   for (const channel of ["chrome", "msedge"]) {
     try {
-      return await chromium.launchPersistentContext(BROWSER_DIR, {
-        headless: false,
-        channel,
-        viewport: { width: 1280, height: 900 },
-      });
+      return await chromium.launchPersistentContext(BROWSER_DIR, { ...opts, channel });
     } catch {
       /* try next channel */
     }
   }
   // Last resort: a Playwright-managed Chromium, if the user installed one.
   try {
-    return await chromium.launchPersistentContext(BROWSER_DIR, { headless: false, viewport: { width: 1280, height: 900 } });
+    return await chromium.launchPersistentContext(BROWSER_DIR, opts);
   } catch {
     return null;
   }
@@ -76,8 +84,15 @@ if (!context) {
 }
 
 try {
+  // Belt-and-suspenders: also hide navigator.webdriver at the page level.
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "webdriver", { get: () => undefined });
+  });
   const page = context.pages()[0] ?? (await context.newPage());
-  writeStatus("running", "Loading your profile — log in to LinkedIn in the window if it asks.");
+  writeStatus(
+    "running",
+    "Log in with your LinkedIn email and password in the window (not 'Continue with Google')."
+  );
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60_000 });
 
   // Wait (up to 5 minutes) for the actual profile to render. If LinkedIn shows
@@ -96,7 +111,11 @@ try {
       ready = true;
       break;
     }
-    if (authwall) writeStatus("running", "Waiting for you to log in to LinkedIn in the browser window…");
+    if (authwall)
+      writeStatus(
+        "running",
+        "Waiting for you to log in — use your LinkedIn email + password, not 'Continue with Google'."
+      );
     await page.waitForTimeout(2000);
     if (!/linkedin\.com/.test(page.url())) await page.goto(url, { waitUntil: "domcontentloaded" }).catch(() => {});
   }

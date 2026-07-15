@@ -65,6 +65,19 @@ export function storedResumePath(cwd: string = process.cwd()): string | null {
   return fs.existsSync(p) ? p : null;
 }
 
+/** Deterministic PDF → text. Exported so the LinkedIn PDF path can reuse it. */
+export async function extractPdfText(buffer: Buffer): Promise<string | null> {
+  try {
+    const { extractText: unpdfExtract, getDocumentProxy } = await import("unpdf");
+    const doc = await getDocumentProxy(new Uint8Array(buffer));
+    const { text } = await unpdfExtract(doc, { mergePages: true });
+    const joined: string = Array.isArray(text) ? (text as string[]).join("\n") : String(text);
+    return joined.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 async function extractText(buffer: Buffer, ext: ResumeExt): Promise<string | null> {
   try {
     if (ext === ".docx") {
@@ -73,11 +86,7 @@ async function extractText(buffer: Buffer, ext: ResumeExt): Promise<string | nul
       return value?.trim() || null;
     }
     if (ext === ".pdf") {
-      const { extractText: unpdfExtract, getDocumentProxy } = await import("unpdf");
-      const doc = await getDocumentProxy(new Uint8Array(buffer));
-      const { text } = await unpdfExtract(doc, { mergePages: true });
-      const joined: string = Array.isArray(text) ? (text as string[]).join("\n") : String(text);
-      return joined.trim() || null;
+      return extractPdfText(buffer);
     }
     // Legacy .doc: LibreOffice converts it well when available.
     const soffice =

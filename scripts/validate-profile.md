@@ -9,7 +9,7 @@ This is a read-compare-update task — no job sourcing, no document generation.
   résumé (a "Resume (extracted from …)" section, or a pointer to the stored
   file at `profile/resume/` — read that file directly if so), their structured
   work history (if they had no résumé), and (if imported) a "LinkedIn profile
-  (imported …)" section captured from their own browser.
+  (imported …)" section — captured from their own browser or uploaded as a LinkedIn PDF export.
 - If there is no LinkedIn section, say so and stop — there is nothing to
   reconcile yet.
 

@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { readResumeMeta, readResumeText } from "@/lib/resume-upload";
+import { readResumeMeta, readResumeText, extractPdfText } from "@/lib/resume-upload";
 
 /* ---------------- checks ---------------- */
 
@@ -138,6 +138,31 @@ export function readLinkedinSnapshot(cwd: string = process.cwd()): LinkedinSnaps
   } catch {
     return null;
   }
+}
+
+/**
+ * Store a LinkedIn profile PDF (LinkedIn's own "Save to PDF" export) as the
+ * snapshot — no browser automation, no Google login gate. Extracts the text so
+ * it flows into the career profile exactly like the browser capture would.
+ * The original PDF is kept for review.
+ */
+export async function saveLinkedinPdf(buffer: Buffer, cwd: string = process.cwd()): Promise<LinkedinSnapshot> {
+  const dir = linkedinDir(cwd);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "profile.pdf"), buffer);
+  const text = (await extractPdfText(buffer)) ?? "";
+  const capturedAt = new Date().toISOString();
+  fs.writeFileSync(path.join(dir, "profile.txt"), `Uploaded ${capturedAt} (LinkedIn PDF export)\n\n${text}\n`);
+  const url = "LinkedIn PDF export (uploaded)";
+  fs.writeFileSync(
+    path.join(dir, "latest.json"),
+    JSON.stringify({ url, capturedAt, chars: text.length, source: "pdf" }, null, 2)
+  );
+  fs.writeFileSync(
+    path.join(dir, "status.json"),
+    JSON.stringify({ state: "done", message: `Imported ${text.length.toLocaleString()} characters from your PDF.`, at: capturedAt }, null, 2)
+  );
+  return { url, capturedAt, text };
 }
 
 /* ---------------- .env merge (pure core) ---------------- */

@@ -258,8 +258,27 @@ export function OnboardingWizard({ initialStatus }: { initialStatus: SetupStatus
     }
     const ok = await post("/api/setup/linkedin-import", { url: liUrl.trim() });
     if (ok) {
-      toast({ tone: "info", title: "Opening your browser", description: "Log in to LinkedIn in the window if it asks — the capture continues automatically." });
+      toast({ tone: "info", title: "Opening your browser", description: "Sign in with your LinkedIn email + password (not Google) — the capture continues automatically." });
       setTimeout(pollLi, 1500);
+    }
+  }
+
+  const [uploadingLi, setUploadingLi] = useState(false);
+  async function uploadLinkedinPdf(file: File) {
+    setUploadingLi(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/setup/linkedin-import", { method: "POST", body: form });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; chars?: number };
+      if (!res.ok) {
+        toast({ tone: "danger", title: "Couldn't import that PDF", description: data.error ?? "Please try again." });
+        return;
+      }
+      toast({ tone: "success", title: "LinkedIn PDF imported", description: `Captured ${data.chars?.toLocaleString() ?? "your"} characters — no login needed.` });
+      pollLi();
+    } finally {
+      setUploadingLi(false);
     }
   }
 
@@ -777,6 +796,30 @@ export function OnboardingWizard({ initialStatus }: { initialStatus: SetupStatus
                   {!li?.running && li && !li.refreshAllowed && (
                     <span>Next refresh available {li.nextAllowedAt?.slice(0, 10)} (monthly cap).</span>
                   )}
+                  <span className="block mt-1">
+                    In the window, sign in with your <b className="font-semibold text-text">LinkedIn email and
+                    password</b> — not &quot;Continue with Google&quot; (Google blocks sign-in in automated windows).
+                  </span>
+                </div>
+
+                <div className="border-t border-border pt-3 flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-text">Can&apos;t log in, or hit a security warning? Upload a PDF instead — always works</span>
+                  <p className="text-xs leading-[18px] text-text2">
+                    On LinkedIn (in your normal browser), open <b className="font-semibold text-text">your profile</b> →{" "}
+                    <b className="font-semibold text-text">More</b> → <b className="font-semibold text-text">Save to
+                    PDF</b>. Then upload that file here — no login needed, and it captures the same information.
+                  </p>
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    disabled={uploadingLi}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) uploadLinkedinPdf(f);
+                      e.target.value = "";
+                    }}
+                    className="text-sm text-text2 file:mr-3 file:cursor-pointer file:rounded-[7px] file:border file:border-border file:bg-card file:px-3 file:py-2 file:text-xs file:font-semibold file:text-text hover:file:bg-card2"
+                  />
                 </div>
               </div>
               <p className="text-xs text-text2">

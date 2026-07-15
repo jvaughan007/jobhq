@@ -49,6 +49,29 @@ export function resumeWriterSkillExists(): boolean {
   return fs.existsSync(path.join(dir, "scripts", "generate-resume.js"));
 }
 
+/**
+ * Install the resume-writer skill that SHIPS with the repo (skills/resume-writer)
+ * into the user's Claude Code skills folder, so Claude can use it in any
+ * session. Never overwrites an existing installation — a user's own customized
+ * skill always wins. Plain file copy; no AI, no network.
+ */
+export function installResumeWriterSkill(
+  cwd: string = process.cwd(),
+  home: string = os.homedir()
+): { installed: boolean; alreadyPresent: boolean; path: string } {
+  const target = path.join(home, ".claude", "skills", "resume-writer");
+  if (fs.existsSync(path.join(target, "scripts", "generate-resume.js")) || fs.existsSync(path.join(target, "SKILL.md"))) {
+    return { installed: false, alreadyPresent: true, path: target };
+  }
+  const source = path.join(cwd, "skills", "resume-writer");
+  if (!fs.existsSync(path.join(source, "SKILL.md"))) {
+    throw new Error("bundled skill not found at skills/resume-writer");
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.cpSync(source, target, { recursive: true });
+  return { installed: true, alreadyPresent: false, path: target };
+}
+
 /** Which optional job-API keys are present in .env (booleans only — never values). */
 export function envKeyStatus(cwd: string = process.cwd()): { adzuna: boolean; jsearch: boolean } {
   const envPath = path.join(cwd, ".env");

@@ -17,8 +17,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILL_DIR="${RESUME_WRITER_DIR:-$HOME/.claude/skills/resume-writer}"
 if [ -f "$SKILL_DIR/scripts/generate-resume.js" ]; then
   GEN="$SKILL_DIR/scripts/generate-resume.js"
-  # Skill generators may expect a globally installed `docx`.
-  export NODE_PATH="${NODE_PATH:-/opt/homebrew/lib/node_modules}"
+  # The skill's generator needs the `docx` package. Resolution order: the
+  # skill's own node_modules (if it has one) wins automatically; otherwise
+  # NODE_PATH lets it use JobHQ's bundled copy (with the old global-install
+  # location as a last resort for legacy setups).
+  export NODE_PATH="${NODE_PATH:-$ROOT/node_modules:/opt/homebrew/lib/node_modules}"
 else
   GEN="$ROOT/scripts/gen-resume.mjs"
 fi

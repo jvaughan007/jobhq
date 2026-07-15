@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The bundled Claude Code skill is standalone CommonJS, not app code.
+    "skills/**",
   ]),
 ]);
 

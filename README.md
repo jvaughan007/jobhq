@@ -220,10 +220,10 @@ under Settings → Setup health) — this list is just the reference:
   you through them. The Scout works with **zero keys**
   (RemoteOK + Greenhouse/Lever company boards).
 
-Document generation is fully self-contained — the résumé/cover generators ship
-with the repo. (If you have your own `resume-writer` Claude Code skill, set
-`RESUME_WRITER_DIR` and it's used instead; see
-[docs/CLAUDE-DEPENDENCIES.md](docs/CLAUDE-DEPENDENCIES.md).)
+Document generation is fully self-contained — the **resume-writer skill ships
+with the repo** and JobHQ installs it into your Claude setup automatically
+during onboarding (an existing customized skill is never overwritten; see
+[docs/CLAUDE-DEPENDENCIES.md](docs/CLAUDE-DEPENDENCIES.md)).
 
 **Credentials you do NOT need:** no database passwords, no paid services. The
 optional job-API keys are all free tiers. Everything runs locally.

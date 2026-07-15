@@ -24,19 +24,22 @@ optional. The same checks live in **Settings → Setup health**.
   resume-writer skill (`~/.claude/skills/resume-writer/assets/`), the playbooks
   use it when the repo-local file is absent.
 
-## 3. `resume-writer` skill (recommended) + bundled fallback generators
-- **Primary path:** the `resume-writer` Claude Code skill at
-  `~/.claude/skills/resume-writer/` (override with `RESUME_WRITER_DIR`). When
-  present, `render-resume.sh` uses its generator — the highest-quality
-  template and the same behavior as the original working setup. Install or
-  restore it when moving machines.
-- **Cold-start fallback:** if the skill isn't installed, the bundled
+## 3. `resume-writer` skill (ships with JobHQ — installed for you)
+- **What:** the résumé-template skill Claude writes with. A white-labeled copy
+  **ships in this repo at `skills/resume-writer/`**, and JobHQ installs it
+  into `~/.claude/skills/resume-writer/` automatically when you finish the
+  onboarding wizard (or via the "Install it now" button on the Connect Claude
+  step). Nothing to find or download.
+- **Never clobbers yours:** if a resume-writer skill already exists there
+  (e.g. your own customized one), the installer leaves it untouched — the
+  existing skill always wins. `RESUME_WRITER_DIR` overrides the location.
+- **Cold-start fallback:** even with no skill installed, the bundled
   `scripts/gen-resume.mjs` / `scripts/gen-cover.mjs` still produce clean,
-  ATS-friendly documents (the `docx` package is a repo dependency), so a fresh
-  clone is never blocked.
+  ATS-friendly documents, so nothing is ever blocked.
 - **PDF export:** **LibreOffice** (`soffice`) — optional; without it you still
   get `.docx` files.
-- **Verify:** `ls ~/.claude/skills/resume-writer/scripts/generate-resume.js`.
+- **Verify:** `ls ~/.claude/skills/resume-writer/scripts/generate-resume.js`
+  (or Settings → Setup health).
 
 ## 4. Connectors (optional — future phases)
 - **What:** Gmail / Google Calendar / Microsoft 365 connected to Claude

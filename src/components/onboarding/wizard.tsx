@@ -278,6 +278,27 @@ export function OnboardingWizard({ initialStatus }: { initialStatus: SetupStatus
       setChecking(false);
     }
   }, []);
+
+  const [installingSkill, setInstallingSkill] = useState(false);
+  async function installSkill() {
+    setInstallingSkill(true);
+    try {
+      const res = await fetch("/api/setup/install-skill", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; alreadyPresent?: boolean };
+      if (!res.ok) {
+        toast({ tone: "danger", title: "Couldn't install the skill", description: data.error ?? "Please try again." });
+        return;
+      }
+      toast({
+        tone: "success",
+        title: data.alreadyPresent ? "Skill already installed" : "resume-writer skill installed",
+        description: data.alreadyPresent ? "Your existing copy was left untouched." : "Claude will use it for every résumé.",
+      });
+      await refresh();
+    } finally {
+      setInstallingSkill(false);
+    }
+  }
   useEffect(() => {
     // Focus the heading on step change so screen readers announce progress.
     document.getElementById("onboarding-step-title")?.focus();
@@ -478,13 +499,23 @@ export function OnboardingWizard({ initialStatus }: { initialStatus: SetupStatus
                 />
                 <CheckRow
                   ok={status.resumeWriterSkill}
-                  label="resume-writer skill (recommended for the best résumé template)"
+                  label="resume-writer skill (the résumé template Claude writes with)"
                   fix={
-                    <>
-                      Optional but recommended: install the resume-writer skill at{" "}
-                      <Code>~/.claude/skills/resume-writer</Code>. Without it, JobHQ uses its bundled
-                      generator — documents still render cleanly.
-                    </>
+                    <span className="flex flex-col gap-2 items-start">
+                      <span>
+                        This skill ships with JobHQ — one click copies it into your Claude setup
+                        (<Code>~/.claude/skills/resume-writer</Code>). It&apos;s also installed
+                        automatically when you finish this wizard.
+                      </span>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={installingSkill}
+                        onClick={installSkill}
+                      >
+                        Install it now
+                      </Button>
+                    </span>
                   }
                 />
                 <CheckRow
@@ -894,7 +925,7 @@ export function OnboardingWizard({ initialStatus }: { initialStatus: SetupStatus
                 <CheckRow ok={!!status.activeProfile} label={`Search profile${status.activeProfile ? `: ${status.activeProfile.name}` : ""}`} fix={<>Go back to &quot;Your first search&quot;.</>} />
                 <CheckRow ok={status.searchesConfig} label="Fetcher config (scout/searches.json)" fix={<>Created with your first search — go back a step if missing.</>} />
                 <CheckRow ok={status.envKeys.adzuna || status.envKeys.jsearch} label="Job-API keys (optional)" fix={<>Zero-key sources still work; add keys later in onboarding or .env.</>} />
-                <CheckRow ok={status.resumeWriterSkill} label="resume-writer skill (recommended)" fix={<>The bundled generator covers you until it&apos;s installed.</>} />
+                <CheckRow ok={status.resumeWriterSkill} label="resume-writer skill" fix={<>Installed automatically when you click &quot;Open JobHQ&quot; below.</>} />
                 <CheckRow ok={status.libreoffice} label="LibreOffice for PDFs (optional)" fix={<>.docx documents still generate without it.</>} />
               </div>
               {li?.capturedAt && (

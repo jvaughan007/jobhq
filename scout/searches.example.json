@@ -1,0 +1,26 @@
+{
+  "_comment": "JobHQ works for ANY industry — swap these example values for your own. The in-app onboarding writes scout/searches.json for you; this file is the zero-config fallback and a reference. queries = phrases sent to keyword APIs (Adzuna/JSearch). A posting is KEPT only if its ROLE TITLE matches roleIncludes AND does NOT match excludeTitles (title-based, so unrelated roles whose description merely mentions a keyword are dropped). greenhouse/lever = exact company board handles to pull directly. defaultDays = lookback when --days isn't passed.",
+  "_examples_other_industries": {
+    "healthcare": { "queries": ["registered nurse", "nurse practitioner"], "roleIncludes": ["nurse", "rn", "np"] },
+    "legal": { "queries": ["paralegal", "legal counsel"], "roleIncludes": ["paralegal", "counsel", "attorney"] },
+    "finance": { "queries": ["staff accountant", "financial analyst"], "roleIncludes": ["accountant", "analyst", "controller"] }
+  },
+  "queries": [
+    "project coordinator",
+    "operations manager",
+    "software engineer",
+    "marketing specialist"
+  ],
+  "roleIncludes": [
+    "coordinator", "operations", "manager", "software engineer", "developer",
+    "specialist", "analyst"
+  ],
+  "excludeTitles": [
+    "intern", "unpaid", "commission only", "door to door"
+  ],
+  "location": "remote",
+  "adzunaCountry": "us",
+  "defaultDays": 7,
+  "greenhouse": [],
+  "lever": []
+}

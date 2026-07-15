@@ -20,9 +20,9 @@ follow-ups, interviews, and outcomes.
 ## Table of contents
 1. [What problem this solves](#what-problem-this-solves)
 2. [How it works (the big picture)](#how-it-works-the-big-picture)
-3. [Quick start](#quick-start)
+3. [Get it running — step by step, from zero](#get-it-running--step-by-step-from-zero)
 4. [Prerequisites](#prerequisites)
-5. [One-time setup](#one-time-setup)
+5. [After the wizard: optional tuning](#after-the-wizard-optional-tuning)
 6. [The complete workflow, end to end](#the-complete-workflow-end-to-end)
 7. [Your normal day with JobHQ](#your-normal-day-with-jobhq)
 8. [Command reference](#command-reference)
@@ -78,31 +78,127 @@ and submit every application.
 
 ---
 
-## Quick start
+## Get it running — step by step, from zero
 
-1. **Install & run** — `npm install` then `npm run dev`, open
-   `http://localhost:3200`.
-2. **Follow the guided setup.** First launch opens an onboarding wizard that
-   checks your Claude Code install, lets you pick a model per agent, builds
-   your career profile from your pasted résumé + a LinkedIn import, creates
-   your first search (any industry), and optionally saves free job-API keys —
-   all locally.
-3. **Run the Scout** — copy the command from the **Find Jobs** page into your
-   terminal. Fresh scored roles (75+ only) appear in your pipeline.
-4. **Open "Today" and start a session** — JobHQ walks you through applying,
-   one guided step at a time, and writes your tailored résumé + cover letter
-   when you click Generate.
+This walkthrough assumes you've **never used GitHub, don't have a GitHub
+account, and have never opened a terminal.** None of that is required. Plan
+for about 15 minutes. (Already comfortable with git and Node? The short
+version: clone, `npm install`, `npm run dev`, open `http://localhost:3200`,
+follow the wizard.)
+
+JobHQ is a **local app**: it runs entirely on your own computer, and your
+browser is just the window you look at it through. Nothing is uploaded
+anywhere, and there is no account to create.
+
+### Step 1 — Download the code (no GitHub account needed)
+
+1. On this page (the JobHQ GitHub page), find the green **`<> Code`** button
+   near the top right of the file list.
+2. Click it, then click **Download ZIP**.
+3. Find the downloaded file (usually in your **Downloads** folder) and
+   double-click it to unzip. You'll get a folder named **`jobhq-main`**.
+4. Move that folder somewhere you'll remember — your **Documents** folder is
+   perfect. You can rename it to just **`jobhq`** if you like.
+
+That's the whole "GitHub part." (If you ever want to update to a newer
+version later, you download the ZIP again the same way — your data is kept in
+separate files and isn't affected. Git users can `git clone` and `git pull`
+instead.)
+
+### Step 2 — Install Node.js (the engine that runs the app)
+
+1. Go to <https://nodejs.org> and download the **LTS** version for your
+   computer (Mac or Windows).
+2. Open the downloaded installer and click through it — the default choices
+   are all fine.
+
+Node.js is the runtime JobHQ runs on. It's free, made by the OpenJS
+Foundation, and installing it doesn't change anything else on your computer.
+
+### Step 3 — Open a terminal *in the JobHQ folder*
+
+The terminal is just a way to type a command to your computer. You only need
+two commands, ever.
+
+**On a Mac:**
+1. Open **Finder** and navigate to the `jobhq-main` folder (don't go inside
+   it — just find it).
+2. **Right-click the folder** → **Services** → **New Terminal at Folder**.
+   (If you don't see that option: open the **Terminal** app from
+   Applications → Utilities, type `cd ` — with a space — then drag the
+   folder onto the Terminal window and press **Return**.)
+
+**On Windows:**
+1. Open **File Explorer** and navigate to the `jobhq-main` folder.
+2. Open the folder, then **Shift + right-click** on empty space inside it →
+   **Open PowerShell window here** (or **Open in Terminal**).
+
+You should see a window with a blinking cursor, "at" the jobhq folder.
+
+### Step 4 — Install and start JobHQ (the only two commands)
+
+Type this and press Enter (it downloads the app's building blocks — one time
+only, takes a minute or two):
+
+```
+npm install
+```
+
+When it finishes, type this and press Enter:
+
+```
+npm run dev
+```
+
+After a few seconds you'll see something like `Ready on http://localhost:3200`.
+**Leave this window open** — it *is* the app running. Now open your web
+browser and go to:
+
+> **http://localhost:3200**
+
+### Step 5 — Follow the setup wizard
+
+The first launch opens a guided setup that handles everything else, in plain
+English: it checks for **Claude Code** (and shows you exactly how to install
+it — you'll need a Claude **Pro or Max** subscription, which is what lets the
+AI run at no per-use cost), lets you pick a model for each agent, builds your
+career profile from an uploaded résumé (or your typed work history) plus a
+LinkedIn import, sets up your first job search for **any industry**, and
+optionally adds free job-source keys. Everything stays on your computer.
+
+### Stopping and coming back later
+
+- **To stop:** click on the terminal window and press **Ctrl + C** (yes,
+  Ctrl + C on Mac too), or just close the window.
+- **To start again:** open a terminal in the folder (Step 3) and run
+  `npm run dev` — that's it. **All your data is exactly where you left it**:
+  your pipeline, application history, documents, streak — everything. It's
+  stored in files inside the jobhq folder, so it survives restarts, reboots,
+  and app updates.
+
+### Your first real run
+
+1. Open **Find Jobs** and copy the command it shows into your terminal —
+   Claude finds and scores fresh roles (only 75+ fits reach your pipeline).
+2. Open **Today** and click **Start today's session** — JobHQ walks you
+   through each application step by step, and writes your tailored résumé +
+   cover letter when you click Generate.
 
 ---
 
 ## Prerequisites
 
-- **Node.js 20+** and **npm** (`node -v` should print v20 or higher).
+Everything here is **checked for you by the setup wizard** (and again anytime
+under Settings → Setup health) — this list is just the reference:
+
+- **Node.js 20+** and **npm** — installed in [Step 2 above](#step-2--install-nodejs-the-engine-that-runs-the-app).
 - **Claude Code** installed and logged in with a **Claude Pro or Max
-  subscription** (this is what makes the Scout and Worker run at no per-use cost).
-- **LibreOffice** (for turning résumés into PDF) — check with `which soffice`.
-- *(Optional)* **Free job-API keys** for broader sourcing — the onboarding
-  wizard walks you through them. The Scout works with **zero keys**
+  subscription** (this is what makes the Scout and Worker run at no per-use
+  cost). The wizard shows the exact install commands.
+- **LibreOffice** (optional — turns résumés into PDFs; you still get `.docx`
+  without it). Free at <https://www.libreoffice.org/download/>.
+- *(Optional)* **Free job-API keys** for broader sourcing — the wizard walks
+  you through them. The Scout works with **zero keys**
   (RemoteOK + Greenhouse/Lever company boards).
 
 Document generation is fully self-contained — the résumé/cover generators ship
@@ -115,19 +211,13 @@ optional job-API keys are all free tiers. Everything runs locally.
 
 ---
 
-## One-time setup
+## After the wizard: optional tuning
 
-### 1. Install and start
-```bash
-cd jobhq
-npm install            # one time
-npm run dev            # leave running; open http://localhost:3200
-```
-The local database (`data/jobs.db`) is created and migrated automatically the
-first time the app runs. Nothing leaves your computer.
+The setup wizard handles installation and configuration. These are the knobs
+for later, if you want them:
 
-### 2. (Optional) Add free job-API keys for broader coverage
-The onboarding wizard can save these for you, or do it by hand:
+### Job-API keys by hand
+The wizard can save these; to do it manually instead:
 ```bash
 cp .env.example .env      # then paste in any keys you have
 ```
@@ -136,15 +226,16 @@ cp .env.example .env      # then paste in any keys you have
 - **JSearch** (LinkedIn/Indeed-posted roles via Google for Jobs): free tier at
   RapidAPI → set `RAPIDAPI_KEY`.
 
-### 3. Configure what to search for
-The onboarding wizard writes `scout/searches.json` and your first Profile from
-your answers — for **any industry** (nursing, legal, trades, tech, …). To tune
+### Tune what the Scout searches for
+The wizard writes `scout/searches.json` and your first Profile from your
+answers — for **any industry** (nursing, legal, trades, tech, …). To tune
 later: edit `scout/searches.json` directly, or manage Profiles in the app —
 the Scout scores against the active profile's criteria.
 
-### 4. Verify (optional)
+### Verify sourcing works
 `node scout/fetch-jobs.mjs --days 7` → prints a JSON list of fresh postings and
-a per-source summary.
+a per-source summary. The local database (`data/jobs.db`) is created and
+migrated automatically the first time the app runs.
 
 ---
 
